@@ -1,0 +1,92 @@
+{
+    "playerok": {
+        "api": {
+            "cookies": "",
+            "user_agent": "Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+            "proxy": "",
+            "requests_timeout": 30
+        },
+        "watermark": {
+            "enabled": false,
+            "value": "©️ 𝗣𝗹𝗮𝘆𝗲𝗿𝗼𝗸 𝗨𝗻𝗶𝘃𝗲𝗿𝘀𝗮𝗹"
+        },
+        "read_chat": true,
+        "auto_restore_items": {
+            "sold": true,
+            "expired": false,
+            "all": true,
+            "free": true,
+            "premium": true,
+            "publish_status": "last",
+            "recreate": false
+        },
+        "auto_complete_deals": {
+            "enabled": false,
+            "all": true
+        },
+        "blacklist": {
+            "auto_refund": false
+        },
+        "auto_bump_items": {
+            "enabled": false,
+            "mode": "interval",
+            "interval": 3600,
+            "position": 10,
+            "cooldown": 600,
+            "check_interval": 120,
+            "all": false,
+            "last_time": "",
+            "last_check_time": "",
+            "night": {
+                "enabled": false,
+                "interval": 14400,
+                "position": 25,
+                "time_from": "23:00",
+                "time_to": "08:00"
+            }
+        },
+        "auto_withdrawal": {
+            "enabled": false,
+            "interval": 86400,
+            "last_time": "",
+            "credentials_type": "",
+            "card_id": "",
+            "sbp_bank_id": "",
+            "sbp_phone_number": "",
+            "usdt_address": ""
+        },
+        "notifications": {
+            "enabled": true,
+            "chat_id": "",
+            "events": {
+                "new_user_message": true,
+                "new_system_message": true,
+                "new_deal": true,
+                "new_review": true,
+                "new_problem": true,
+                "deal_status_changed": true,
+                "item_restored": true,
+                "item_bumped": true,
+                "withdrawal_requested": true
+            }
+        }
+    },
+    "telegram": {
+        "api": {
+            "token": "",
+            "proxy": "",
+            "custom_api_url": ""
+        },
+        "bot": {
+            "password": "",
+            "signed_users": []
+        }
+    },
+    "updates": {
+        "auto_update": true,
+        "notify": true
+    },
+    "logs": {
+        "max_file_size": 512
+    }
+}
