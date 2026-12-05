@@ -1,0 +1,22 @@
+# данные, которые бот создаёт при работе (личные сессии, куки, ID, логи)
+bot_data/
+logs/
+temp/
+
+# временные файлы настроек (атомарная запись/бэкапы)
+bot_settings/*.bak
+bot_settings/*.tmp
+
+# python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# редакторы и ОС
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

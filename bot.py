@@ -105,14 +105,14 @@ if __name__ == "__main__":
         setup_logger()
         bootreport.start_capture()
         
-        set_title(f"Playerok Universal v{VERSION} by @friedfluoride")
+        set_title(f"Playerok Universal v{VERSION} by @Sergeimel1")
         from core.console import print_panel
         print_panel(
-            f"{ACCENT_COLOR}Playerok Universal {Fore.LIGHTWHITE_EX}v{VERSION} {Fore.LIGHTBLACK_EX}· by {Fore.LIGHTYELLOW_EX}@friedfluoride (fried)",
+            f"{ACCENT_COLOR}Playerok Universal {Fore.LIGHTWHITE_EX}v{VERSION} {Fore.LIGHTBLACK_EX}· by {Fore.LIGHTYELLOW_EX}@Sergeimel1",
             [
                 ("GitHub", "github.com/dixxy9999-stack/Playrok-universal"),
-                ("Новости", "t.me/friedplayerok"),
-                ("Плагины", "t.me/friedshopbot")
+                ("Новости", "t.me/playerokplagin"),
+                ("Плагины", "t.me/FDEVPlugins_bot")
             ],
             color="yellow",
             width=72
@@ -142,8 +142,8 @@ if __name__ == "__main__":
         traceback.print_exc()
         show_panel(
             f"{Fore.LIGHTRED_EX}■ Бот словил непредвиденную ошибку и был выключен",
-            f"Попробуйте найти свою проблему в статье с самыми частыми ошибками:\n"
-            f"{Fore.LIGHTWHITE_EX}https://devfried.com/docs/faq/ {Fore.LIGHTBLACK_EX}(CTRL + Клик ЛКМ)",
+            f"Если не получается решить проблему самому — напишите разработчику:\n"
+            f"{Fore.LIGHTWHITE_EX}https://t.me/Sergeimel1 {Fore.LIGHTBLACK_EX}(CTRL + Клик ЛКМ)",
             "red"
         )
         bootreport.notify_crash(trace)

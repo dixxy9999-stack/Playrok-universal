@@ -1,6 +1,6 @@
 # Playerok Universal
-[![telegram](https://img.shields.io/badge/telegram-%D0%BA%D0%B0%D0%BD%D0%B0%D0%BB-blue?style=for-the-badge&logo=telegram)](https://t.me/friedplayerok)
-[![plugins](https://img.shields.io/badge/%F0%9F%A7%A9%20%D0%BF%D0%BB%D0%B0%D0%B3%D0%B8%D0%BD%D1%8B-%D0%B1%D0%BE%D1%82%D0%B0-green?style=for-the-badge)](https://t.me/friedshopbot)
+[![telegram](https://img.shields.io/badge/telegram-%D0%BA%D0%B0%D0%BD%D0%B0%D0%BB-blue?style=for-the-badge&logo=telegram)](https://t.me/playerokplagin)
+[![plugins](https://img.shields.io/badge/%F0%9F%A7%A9%20%D0%BF%D0%BB%D0%B0%D0%B3%D0%B8%D0%BD%D1%8B-%D0%B1%D0%BE%D1%82%D0%B0-green?style=for-the-badge)](https://t.me/FDEVPlugins_bot)
 [![python](https://img.shields.io/badge/python-3.12.x-yellow?style=for-the-badge&logo=python&link=https%3A%2F%2Fimg.shields.io%2Fbadge%2Ftelegram-%25D0%25BA%25D0%25B0%25D0%25BD%25D0%25B0%25D0%25BB-blue%3Fstyle%3Dfor-the-badge%26logo%3Dtelegram)](https://www.python.org/downloads/release/python-3119/)
 [![stars](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Fdixxy9999-stack%2FPlayrok-universal&query=%24.stargazers_count&style=for-the-badge&label=stars&color=43d433&logo=github)](https://github.com/dixxy9999-stack/Playrok-universal/stargazers)
 [![forks](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Fdixxy9999-stack%2FPlayrok-universal&query=%24.forks_count&style=for-the-badge&label=forks&color=%236c70e6&logo=github)](https://github.com/dixxy9999-stack/Playrok-universal/forks)
@@ -63,7 +63,7 @@
 4. Чтобы запустить бота, откройте запускатор `start.bat`.
 5. После первого запуска следуйте действиям в консоли.
 
-[Возникли проблемы с установкой? Нажми на меня](https://devfried.com/docs/faq/)
+[Возникли проблемы с установкой? Напишите разработчику](https://t.me/Sergeimel1)
 
 ### 🍎 macOS
 1. Установите **Python версии 3.12.x** с [официального сайта](https://www.python.org/downloads/release/python-31210/) или через Homebrew:
@@ -221,8 +221,8 @@ export default {
   VERSION = "0.1"
   NAME = "test_module"
   DESCRIPTION = "Тестовый модуль. /test_module в Telegram боте для управления"
-  AUTHORS = "@friedfluoride"
-  LINKS = "https://t.me/friedfluoride, https://t.me/friedplayerok"
+  AUTHORS = "@Sergeimel1"
+  LINKS = "https://t.me/Sergeimel1, https://t.me/playerokplagin"
   ```
 
   **`__init__.py`**:
@@ -426,6 +426,6 @@ export default {
 
 
 ## 🔗 Ссылки
-- **Разработчик:** [@alleexxeeyy](https://github.com/dixxy9999-stack/Playrok-universal)
-- **Новости:** [@friedplayerok](https://t.me/friedplayerok)
-- **Плагины**: [@friedshopbot](https://t.me/friedshopbot)
+- **Разработчик:** [@dixxy9999-stack](https://github.com/dixxy9999-stack/Playrok-universal)
+- **Новости:** [@playerokplagin](https://t.me/playerokplagin)
+- **Плагины**: [@FDEVPlugins_bot](https://t.me/FDEVPlugins_bot)

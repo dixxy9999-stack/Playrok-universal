@@ -18,8 +18,8 @@ def menu_text():
         Модуль, позволяющий заполнять анкеты
 
         <b>Ссылки:</b>
-        ┣ <b>@friedfluoride</b> — главный и единственный разработчик
-        ┗ <b>@friedshopbot</b> — бот для покупки официальных модулей
+        ┣ <b>@Sergeimel1</b> — главный и единственный разработчик
+        ┗ <b>@FDEVPlugins_bot</b> — бот для покупки официальных модулей
 
         Перемещайтесь по разделам ниже ↓
     """)
@@ -32,8 +32,8 @@ def menu_kb():
         ],
         [InlineKeyboardButton(text="📖 Инструкция", callback_data=calls.FORMS_InstructionNavigation(to="default").pack())], 
         [
-        InlineKeyboardButton(text="👨‍💻 Разработчик", url="https://t.me/friedfluoride"), 
-        InlineKeyboardButton(text="🤖 Наш бот", url="https://t.me/friedshopbot")
+        InlineKeyboardButton(text="👨‍💻 Разработчик", url="https://t.me/Sergeimel1"), 
+        InlineKeyboardButton(text="🤖 Наш бот", url="https://t.me/FDEVPlugins_bot")
         ]
     ]
     kb = InlineKeyboardMarkup(inline_keyboard=rows)

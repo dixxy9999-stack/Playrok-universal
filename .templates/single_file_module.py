@@ -10,8 +10,8 @@ PREFIX = f"{ACCENT_COLOR}example {Fore.LIGHTBLACK_EX}·{Fore.WHITE}"
 VERSION = "1.0"
 NAME = "example"
 DESCRIPTION = "Одиночный модуль-пример для бота Playerok Universal. Отвечает «понг» на сообщение «пинг»"
-AUTHORS = "@friedfluoride"
-LINKS = "https://t.me/friedfluoride"
+AUTHORS = "@Sergeimel1"
+LINKS = "https://t.me/Sergeimel1"
 
 
 logger = getLogger(NAME)

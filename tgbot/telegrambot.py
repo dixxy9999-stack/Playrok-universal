@@ -102,9 +102,9 @@ class TelegramBot:
             short_description = textwrap.dedent(f"""
                 Playerok Universal — бесплатный бот-помощник для playerok.com
                 
-                📢 @friedplayerok
-                🤖 @friedshopbot
-                🧑‍💻 devfried.com
+                📢 @playerokplagin
+                🤖 @FDEVPlugins_bot
+                🧑‍💻 @Sergeimel1
             """)
             await self.bot.set_my_short_description(short_description=short_description)
         except:
@@ -131,9 +131,9 @@ class TelegramBot:
                                         
                 ⬇️ Скачать бота: https://github.com/dixxy9999-stack/Playrok-universal
                 
-                📢 Новости: @friedplayerok
-                🤖 Плагины: @friedshopbot
-                🧑‍💻 Разработка: https://devfried.com
+                📢 Новости: @playerokplagin
+                🤖 Плагины: @FDEVPlugins_bot
+                🧑‍💻 Разработка: https://t.me/Sergeimel1
             """)
             await self.bot.set_my_description(description=description)
         except:

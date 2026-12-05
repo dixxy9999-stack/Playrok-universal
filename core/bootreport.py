@@ -317,7 +317,7 @@ def notify_crash(trace: str, reason: str = None, throttle_key: str = None, throt
             "<b>❌ Бот не смог запуститься</b>"
             f"\n\n<b>🤬 Причина:</b> <blockquote>{reason or explain_error(trace)}</blockquote>"
             "\n📄 Лог запуска — в файле ниже, его можно переслать разработчику"
-            "\n\n<blockquote><b>(?)</b> Частые ошибки и их решения: devfried.com/docs/faq/</blockquote>"
+            "\n\n<blockquote><b>(?)</b> Частые ошибки и их решения: https://t.me/Sergeimel1</blockquote>"
         )
         marker = pop_marker()
         _deliver(marker, text, None, to_all=True, attempts=1) # процесс умирает — долго не держим
