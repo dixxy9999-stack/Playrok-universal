@@ -29,7 +29,7 @@ from updater import (
     check_for_updates, 
     check_new_releases_task
 )
-from utils import configure_config, prompt_owner_code
+from utils import configure_config, print_owner_binding
 
 
 logger = getLogger("universal")
@@ -94,38 +94,6 @@ def show_panel(title: str, body: str, color: str):
         print(f"\n{title}\n{body}\n")
 
 
-OWNER_BIND_TIMEOUT = 600 # сколько секунд ждём код в CMD, потом просто продолжаем запуск
-
-
-def start_owner_binding():
-    """Читает двузначный код из CMD в отдельном потоке и не блокирует asyncio-цикл."""
-    from core.access import get_signed_users
-
-    if get_signed_users(): # владелец уже есть — ввод не нужен
-        return None
-
-    bound = asyncio.Event()
-
-    def worker():
-        # печатает приглашение, ждёт код в CMD, сохраняет владельца и печатает [OK]
-        if prompt_owner_code() is not None:
-            main_loop.call_soon_threadsafe(bound.set) # будим главный цикл из потока
-
-    Thread(target=worker, daemon=True).start()
-    return bound
-
-
-def wait_owner_binding():
-    """Ждёт привязку владельца в главном потоке, затем отпускает запуск дальше."""
-    bound = start_owner_binding()
-    if bound is None:
-        return
-    try:
-        main_loop.run_until_complete(asyncio.wait_for(bound.wait(), OWNER_BIND_TIMEOUT))
-    except asyncio.TimeoutError:
-        print(f"[!] Владелец не привязан за {OWNER_BIND_TIMEOUT} сек — продолжаю запуск.")
-
-
 if __name__ == "__main__":
     running_pid = acquire_instance_lock()
     if running_pid is not None:
@@ -158,18 +126,18 @@ if __name__ == "__main__":
         )
         
         check_for_updates()
-        configure_config() # в консоли — только подключение к Telegram, остальное настраивается в самом ТГ-боте
+        bot_username = configure_config() # в консоли — только подключение к Telegram, остальное настраивается в самом ТГ-боте
 
         logger.info(f"{Fore.LIGHTYELLOW_EX}Проверяю подключение к Playerok...")
         problem = diagnose()
         if problem: # Playerok не подключается — поднимаем один ТГ-бот, чинить будем там
             main_loop.run_until_complete(start_telegram_bot())
-            wait_owner_binding() # привязка владельца: ждём двузначный код в CMD
+            print_owner_binding(bot_username) # два способа привязки, без блокировки CMD
             enter_setup_mode(problem)
         else:
             start_modules()
             main_loop.run_until_complete(start_telegram_bot())
-            wait_owner_binding() # привязка владельца: ждём двузначный код в CMD
+            print_owner_binding(bot_username) # два способа привязки, без блокировки CMD
             main_loop.run_until_complete(start_playerok_bot())
             asyncio.run(call_bot_event("ON_INIT"))
             Thread(target=bootreport.send_report, args=(get_modules(),), daemon=True).start()

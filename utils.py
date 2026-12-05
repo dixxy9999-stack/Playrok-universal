@@ -957,43 +957,25 @@ def _console_write(text: str):
         sys.stdout.flush()
 
 
-def read_owner_code_line(prompt: str = "Введите код привязки: ") -> str | None:
-    """Простое чтение строки из CMD: без rich/prompt_toolkit, поэтому не залипает в Windows.
+def print_owner_binding(bot_username: str) -> dict:
+    """Печатает оба способа привязки владельца. Ничего не читает из stdin — CMD не блокируется."""
+    from core.access import get_signed_users, issue_owner_credentials
 
-    Возвращает введённую строку без пробелов или None, если консоли нет (EOF/ошибка).
-    """
-    try:
-        _console_write(prompt)
-        line = sys.stdin.readline()
-    except (OSError, ValueError): # консоль закрыта/перенаправлена
-        return None
-    if not line: # EOF: служба без ввода
-        return None
-    return line.strip()
+    if get_signed_users(): # владелец уже привязан — печатать нечего
+        return {}
 
+    credentials = issue_owner_credentials()
+    if not credentials:
+        return {}
 
-def prompt_owner_code() -> int | None:
-    """Ждёт двузначный код в CMD и привязывает владельца. Возвращает его user_id или None."""
-    from core.access import claim_owner_by_code, get_signed_users
-
-    if get_signed_users(): # владелец уже есть — ввод не нужен
-        return None
-
-    _console_write("\n🔐 Откройте вашего Telegram-бота, нажмите /start и введите двузначное число сюда:\n")
-    while not get_signed_users():
-        code = read_owner_code_line()
-        if code is None: # консоли нет (служба/EOF) — ждём, но не крутим цикл вхолостую
-            time.sleep(2)
-            continue
-        if not code:
-            continue
-        user_id = claim_owner_by_code(code)
-        if user_id is None:
-            _console_write("[!] Код не подошёл — нажмите /start в боте и введите присланное число ещё раз.\n")
-            continue
-        _console_write("[OK] Владелец успешно привязан! Запуск основного цикла...\n")
-        return user_id
-    return None
+    lines = [
+        "🔐 Для привязки владельца выберите любой способ:",
+        "1) Перейдите по одноразовой ссылке:",
+        f"https://t.me/{bot_username}?start=owner_{credentials['token']}",
+        f"2) Или откройте @{bot_username} и отправьте ему код: {credentials['pin']}",
+    ]
+    _console_write("\n" + "\n".join(lines) + "\n\n")
+    return credentials
 
 
 def configure_config():

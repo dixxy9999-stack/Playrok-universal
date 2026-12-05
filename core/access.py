@@ -8,8 +8,9 @@ from data import Data as data, SYSTEM_DATA, OWNER_LINK
 
 REQUEST_COOLDOWN = 24 * 60 * 60
 CONFIRM_WORD = "подтверждаю"
-OWNER_CODE_MIN = 10 # двузначный код привязки владельца: 10..99
-OWNER_CODE_MAX = 99
+OWNER_PREFIX = "owner_" # одноразовая ссылка: https://t.me/<бот>?start=owner_<token>
+OWNER_PIN_MIN = 1000 # 4-значный PIN привязки: 1000..9999, новый при каждом запуске
+OWNER_PIN_MAX = 9999
 PUBLIC_COMMANDS = ("start", "restart")
 PUBLIC_CALLBACKS = ("destroy", "null_answer")
 
@@ -72,36 +73,45 @@ def is_owner_bound() -> bool:
     return bool(get_signed_users())
 
 
-def set_pending_owner(user_id: int) -> str:
-    """Запоминает, кто нажал /start, и возвращает двузначный код для ввода в консоли."""
-    state = _owner_state()
-    code = str(state.get("code") or "")
-    if len(code) == 2 and code.isdigit() and state.get("user_id") == user_id:
-        return code # тот же пользователь нажал /start повторно — код не меняем
-    code = str(secrets.randbelow(OWNER_CODE_MAX - OWNER_CODE_MIN + 1) + OWNER_CODE_MIN)
-    data.set("owner_link", {"code": code, "user_id": user_id}, SYSTEM_DATA)
-    return code
+def _same_secret(stored, entered) -> bool:
+    stored, entered = str(stored or ""), (entered or "").strip()
+    return bool(stored) and bool(entered) and secrets.compare_digest(stored.encode(), entered.encode())
 
 
-def get_pending_owner() -> dict:
+def issue_owner_credentials() -> dict:
+    """Новые одноразовые данные привязки: токен для ссылки + 4-значный PIN (новые при каждом запуске)."""
+    if get_signed_users(): # владелец уже есть
+        return {}
+    credentials = {
+        "token": secrets.token_hex(8),
+        "pin": str(secrets.randbelow(OWNER_PIN_MAX - OWNER_PIN_MIN + 1) + OWNER_PIN_MIN),
+    }
+    data.set("owner_link", credentials, SYSTEM_DATA)
+    return credentials
+
+
+def get_owner_credentials() -> dict:
     return _owner_state()
 
 
-def claim_owner_by_code(code: str) -> int | None:
-    """Привязка из консоли: сверяет двузначное число и отдаёт user_id, приславший /start."""
-    if get_signed_users():
-        return None
-    state = _owner_state()
-    stored = str(state.get("code") or "")
-    entered = (code or "").strip()
-    if not stored or not entered or not secrets.compare_digest(stored.encode(), entered.encode()):
-        return None
-    user_id = state.get("user_id")
-    if not user_id:
-        return None
-    data.set("owner_link", {}, SYSTEM_DATA)
+def _bind_owner(user_id: int) -> int:
+    data.set("owner_link", {}, SYSTEM_DATA) # токен и PIN одноразовые — гасим оба сразу
     add_signed_user(int(user_id))
     return int(user_id)
+
+
+def claim_owner_by_token(user_id: int, token: str) -> int | None:
+    """Привязка по одноразовой ссылке /start owner_<token>."""
+    if get_signed_users() or not _same_secret(_owner_state().get("token"), token):
+        return None
+    return _bind_owner(user_id)
+
+
+def claim_owner_by_pin(user_id: int, pin: str) -> int | None:
+    """Привязка по 4-значному PIN из консоли бота."""
+    if get_signed_users() or not _same_secret(_owner_state().get("pin"), pin):
+        return None
+    return _bind_owner(user_id)
 
 
 def is_legacy_password_login() -> bool:
