@@ -86,6 +86,10 @@ def owner_welcome_text():
     return "<b>👋 Готово, вы — владелец бота!</b>\n\nДругих людей можно добавить в разделе «🔑 Авторизации»"
 
 
+def owner_code_text(code: str):
+    return f"🔐 Ваш код для привязки владельца: <b>{code}</b> — введите его в окне программы"
+
+
 def pick_user_text():
     return (
         "<b>🔑 Авторизации</b>"

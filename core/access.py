@@ -8,7 +8,8 @@ from data import Data as data, SYSTEM_DATA, OWNER_LINK
 
 REQUEST_COOLDOWN = 24 * 60 * 60
 CONFIRM_WORD = "подтверждаю"
-OWNER_PREFIX = "owner_"
+OWNER_CODE_MIN = 10 # двузначный код привязки владельца: 10..99
+OWNER_CODE_MAX = 99
 PUBLIC_COMMANDS = ("start", "restart")
 PUBLIC_CALLBACKS = ("destroy", "null_answer")
 
@@ -62,29 +63,45 @@ def add_signed_user(user_id: int) -> bool:
     return True
 
 
-def get_owner_code() -> str:
-    # код лежит в файле, а не в памяти: ссылку печатает `pluniversal setup`, а принимает уже запущенный сервис
+def _owner_state() -> dict:
     os.makedirs(os.path.dirname(OWNER_LINK.path), exist_ok=True)
-    link = data.get("owner_link", SYSTEM_DATA) or {}
-    if not link.get("code"):
-        link = {"code": secrets.token_urlsafe(16)}
-        data.set("owner_link", link, SYSTEM_DATA)
-    return link["code"]
+    return data.get("owner_link", SYSTEM_DATA) or {}
 
 
-def get_owner_link(bot_username: str) -> str:
-    return f"https://t.me/{bot_username}?start={OWNER_PREFIX}{get_owner_code()}"
+def is_owner_bound() -> bool:
+    return bool(get_signed_users())
 
 
-def claim_owner(user_id: int, code: str) -> bool:
+def set_pending_owner(user_id: int) -> str:
+    """Запоминает, кто нажал /start, и возвращает двузначный код для ввода в консоли."""
+    state = _owner_state()
+    code = str(state.get("code") or "")
+    if len(code) == 2 and code.isdigit() and state.get("user_id") == user_id:
+        return code # тот же пользователь нажал /start повторно — код не меняем
+    code = str(secrets.randbelow(OWNER_CODE_MAX - OWNER_CODE_MIN + 1) + OWNER_CODE_MIN)
+    data.set("owner_link", {"code": code, "user_id": user_id}, SYSTEM_DATA)
+    return code
+
+
+def get_pending_owner() -> dict:
+    return _owner_state()
+
+
+def claim_owner_by_code(code: str) -> int | None:
+    """Привязка из консоли: сверяет двузначное число и отдаёт user_id, приславший /start."""
     if get_signed_users():
-        return False
-    link = data.get("owner_link", SYSTEM_DATA) or {}
-    if not link.get("code") or not secrets.compare_digest(link["code"].encode(), (code or "").encode()):
-        return False
+        return None
+    state = _owner_state()
+    stored = str(state.get("code") or "")
+    entered = (code or "").strip()
+    if not stored or not entered or not secrets.compare_digest(stored.encode(), entered.encode()):
+        return None
+    user_id = state.get("user_id")
+    if not user_id:
+        return None
     data.set("owner_link", {}, SYSTEM_DATA)
-    add_signed_user(user_id)
-    return True
+    add_signed_user(int(user_id))
+    return int(user_id)
 
 
 def is_legacy_password_login() -> bool:

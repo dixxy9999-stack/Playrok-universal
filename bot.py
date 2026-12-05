@@ -29,7 +29,7 @@ from updater import (
     check_for_updates, 
     check_new_releases_task
 )
-from utils import configure_config
+from utils import configure_config, prompt_owner_code
 
 
 logger = getLogger("universal")
@@ -62,6 +62,13 @@ if not sys.stdout.isatty():
 init_colorama()
 init_main_loop(main_loop)
 
+# старые CMD (cp1251/cp866) падают на эмодзи — меняем символ на «?» вместо падения потока
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(errors="replace")
+    except (AttributeError, ValueError):
+        pass
+
 
 async def clear_logs_task():
     from settings import Settings as sett
@@ -85,6 +92,38 @@ def show_panel(title: str, body: str, color: str):
         print_panel(title, body, color, width=72)
     except Exception: # rich ещё не установлен или сам и упал — пишем как есть
         print(f"\n{title}\n{body}\n")
+
+
+OWNER_BIND_TIMEOUT = 600 # сколько секунд ждём код в CMD, потом просто продолжаем запуск
+
+
+def start_owner_binding():
+    """Читает двузначный код из CMD в отдельном потоке и не блокирует asyncio-цикл."""
+    from core.access import get_signed_users
+
+    if get_signed_users(): # владелец уже есть — ввод не нужен
+        return None
+
+    bound = asyncio.Event()
+
+    def worker():
+        # печатает приглашение, ждёт код в CMD, сохраняет владельца и печатает [OK]
+        if prompt_owner_code() is not None:
+            main_loop.call_soon_threadsafe(bound.set) # будим главный цикл из потока
+
+    Thread(target=worker, daemon=True).start()
+    return bound
+
+
+def wait_owner_binding():
+    """Ждёт привязку владельца в главном потоке, затем отпускает запуск дальше."""
+    bound = start_owner_binding()
+    if bound is None:
+        return
+    try:
+        main_loop.run_until_complete(asyncio.wait_for(bound.wait(), OWNER_BIND_TIMEOUT))
+    except asyncio.TimeoutError:
+        print(f"[!] Владелец не привязан за {OWNER_BIND_TIMEOUT} сек — продолжаю запуск.")
 
 
 if __name__ == "__main__":
@@ -119,16 +158,18 @@ if __name__ == "__main__":
         )
         
         check_for_updates()
-        configure_config() # в консоли — только токен Telegram, остальное настраивается в самом ТГ-боте
+        configure_config() # в консоли — только подключение к Telegram, остальное настраивается в самом ТГ-боте
 
         logger.info(f"{Fore.LIGHTYELLOW_EX}Проверяю подключение к Playerok...")
         problem = diagnose()
         if problem: # Playerok не подключается — поднимаем один ТГ-бот, чинить будем там
             main_loop.run_until_complete(start_telegram_bot())
+            wait_owner_binding() # привязка владельца: ждём двузначный код в CMD
             enter_setup_mode(problem)
         else:
             start_modules()
             main_loop.run_until_complete(start_telegram_bot())
+            wait_owner_binding() # привязка владельца: ждём двузначный код в CMD
             main_loop.run_until_complete(start_playerok_bot())
             asyncio.run(call_bot_event("ON_INIT"))
             Thread(target=bootreport.send_report, args=(get_modules(),), daemon=True).start()

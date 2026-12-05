@@ -946,30 +946,59 @@ def configure_telegram() -> str:
             time.sleep(delay)
 
 
-def print_owner_link(bot_username: str):
-    from core.access import get_signed_users, get_owner_link, is_legacy_password_login
+def _console_write(text: str):
+    """Печать в CMD без падения на эмодзи при кодировке cp1251/cp866 (иначе поток ввода умирает молча)."""
+    try:
+        sys.stdout.write(text)
+        sys.stdout.flush()
+    except UnicodeEncodeError:
+        encoding = getattr(sys.stdout, "encoding", None) or "utf-8"
+        sys.stdout.write(text.encode(encoding, "replace").decode(encoding, "replace"))
+        sys.stdout.flush()
 
-    if get_signed_users():
-        return
 
-    from core.console import print_panel
+def read_owner_code_line(prompt: str = "Введите код привязки: ") -> str | None:
+    """Простое чтение строки из CMD: без rich/prompt_toolkit, поэтому не залипает в Windows.
 
-    link = get_owner_link(bot_username)
-    body = (
-        f"Перейдите по ссылке ниже и нажмите «Запустить» — бот запомнит вас как владельца.\n"
-        f"{Fore.LIGHTBLACK_EX}Ссылка одноразовая. Дальше вся настройка — прямо в Telegram боте."
-    )
-    if is_legacy_password_login():
-        body += f"\n{Fore.LIGHTBLACK_EX}Или войдите в бота со своим старым паролем — сработает один раз."
-    # печатаем мимо логгера: latest.log пересылают разработчику, а по ссылке можно стать владельцем
-    print_panel(f"{Fore.CYAN}🔗 Откройте Telegram бота", body, color="bright_cyan", width=80)
-    print(f"\n  {Fore.LIGHTWHITE_EX}{link}{Fore.RESET}\n") # вне рамки: перенос внутри неё ломает копирование ссылки
+    Возвращает введённую строку без пробелов или None, если консоли нет (EOF/ошибка).
+    """
+    try:
+        _console_write(prompt)
+        line = sys.stdin.readline()
+    except (OSError, ValueError): # консоль закрыта/перенаправлена
+        return None
+    if not line: # EOF: служба без ввода
+        return None
+    return line.strip()
+
+
+def prompt_owner_code() -> int | None:
+    """Ждёт двузначный код в CMD и привязывает владельца. Возвращает его user_id или None."""
+    from core.access import claim_owner_by_code, get_signed_users
+
+    if get_signed_users(): # владелец уже есть — ввод не нужен
+        return None
+
+    _console_write("\n🔐 Откройте вашего Telegram-бота, нажмите /start и введите двузначное число сюда:\n")
+    while not get_signed_users():
+        code = read_owner_code_line()
+        if code is None: # консоли нет (служба/EOF) — ждём, но не крутим цикл вхолостую
+            time.sleep(2)
+            continue
+        if not code:
+            continue
+        user_id = claim_owner_by_code(code)
+        if user_id is None:
+            _console_write("[!] Код не подошёл — нажмите /start в боте и введите присланное число ещё раз.\n")
+            continue
+        _console_write("[OK] Владелец успешно привязан! Запуск основного цикла...\n")
+        return user_id
+    return None
 
 
 def configure_config():
-    bot_username = configure_telegram()
-    print_owner_link(bot_username)
-    return bot_username
+    # в консоли настраиваем только подключение к Telegram, владельца привязываем при запуске бота
+    return configure_telegram()
 
 
 DIAGNOSE_TIMEOUT = 60

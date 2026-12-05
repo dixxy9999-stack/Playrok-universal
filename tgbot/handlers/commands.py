@@ -1,5 +1,7 @@
+import asyncio
+
 from aiogram import types, Router
-from aiogram.filters import Command, CommandObject
+from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from packaging.version import Version
 
@@ -15,15 +17,39 @@ from .setup import open_home
 
 router = Router()
 
+OWNER_BIND_TIMEOUT = 300 # сколько секунд ждём, пока двузначный код введут в консоли
+
+
+async def _wait_owner_bound(user_id: int, timeout: int = OWNER_BIND_TIMEOUT) -> bool:
+    for _ in range(timeout):
+        if access.is_signed(user_id):
+            return True
+        await asyncio.sleep(1)
+    return False
+
 
 @router.message(Command("start"))
-async def handler_start(message: types.Message, state: FSMContext, command: CommandObject):
-    args = command.args or ""
-    private = message.chat.type == "private" # ссылку владельца в группе мог увидеть кто угодно
-    if private and args.startswith(access.OWNER_PREFIX) and access.claim_owner(message.from_user.id, args[len(access.OWNER_PREFIX):]):
+async def handler_start(message: types.Message, state: FSMContext):
+    private = message.chat.type == "private" # привязка владельца — только в личке с ботом
+    if private and not access.is_owner_bound(): # владельца ещё нет — привязываем двузначным кодом
+        code = access.set_pending_owner(message.from_user.id)
         await state.set_state(None)
-        return await open_home(message, state, welcome=True)
-    
+        await throw_float_message(
+            state=state,
+            message=message,
+            text=templ.owner_code_text(code),
+            send=True
+        )
+        if await _wait_owner_bound(message.from_user.id):
+            await throw_float_message(
+                state=state,
+                message=message,
+                text="✅ Владелец привязан!",
+                send=True
+            )
+            return await open_home(message, state, welcome=True)
+        return await do_auth(message, state)
+
     if not access.has_access(message):
         return await do_auth(message, state)
     
